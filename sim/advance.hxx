@@ -26,10 +26,21 @@
 
 #pragma once
 #include <cmath>
-#include <stdexcept>
+#include <stdexcept>   
 #include "reactor.hxx"
 #include "solvers.hxx"
 
+/**
+ * @brief This method serves as the physics engine to return a new state after a certain period that has changed in response to the agent's chosen action.
+ * 
+ * @param y0 initial state values
+ * @param rho_rod change in reactivity done by agent
+ * @param duration duration to allow physics to respond prior to showing agent new state
+ * @param dt time step
+ * @param p system parameters
+ * 
+ * @return new state after agent action  
+ */
 inline State advance(const State& y0, double rho_rod, double duration, double dt, const Params& p) {
 
     if (dt <= 0.0) {
@@ -43,4 +54,19 @@ inline State advance(const State& y0, double rho_rod, double duration, double dt
     if (duration <= 0.0) {
         throw std::invalid_argument("advance: duration must be positive");
     }
+
+    Scenario sc = {rho_rod / p.beta, 0.0, duration};
+
+    long n_steps = std::lround(duration / dt); // how many euler steps fit in interval
+
+    State y = y0; // copy of initial state
+    double t = 0.0;
+
+    for (long k = 0; k < n_steps; k++) {
+        y = euler_step(t, y, dt, p, sc); // taking a step
+        t+= dt; // in
+    }
+
+    return y; // giving back the new state, resulting from the input reactivity after a period of length duration where the physics responded
+
 }
