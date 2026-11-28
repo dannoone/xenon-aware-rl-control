@@ -2,7 +2,7 @@
 #include <cmath>
 #include <string>
 #include "reactor.hxx"
-#include "misc_utils.hxx"
+#include "test_util.hxx"
 using namespace std;
 
 // Test helper var, running count of failed checks
