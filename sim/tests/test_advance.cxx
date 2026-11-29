@@ -57,4 +57,15 @@ int main () {
     // === 3. DIRECTION: more rho_ext ; more power, less rho_ext ; less power === //
     check("rod +0.1$ raises power", advance(y0, 0.1 * p.beta, 60.0, 0.01, p)[n_idx] > 1.0 ? 1 : 0, 1, 0, failures);
     check("rod -0.1$ lowers power", advance(y0, -0.1 * p.beta, 60.0, 0.01, p)[n_idx] < 1.0 ? 1 : 0, 1, 0, failures);
+
+    // === 4. STABILITY: unsafe settings must throw, safe ones don't === //
+
+    // throw condition: throw if dt * |rho_ext - beta| / Lambda > 1.5
+    check("guard: dt = 0.02 at -1$ throws", throws(-1.0 * p.beta, 0.02, p, y0) ? 1 : 0, 1, 0, failures);        // 0.02 * |-1 - 0.006502| / 1e-4 = 2.60 : THROWS
+    check("guard: dt = 0.01 at -2.5$ throws", throws(-2.5 * p.beta, 0.01, p, y0) ? 1 : 0, 1, 0, failures);      // 0.01 * |-2.5 - 0.006502| / 1e-4 =  2.28 : THROWS
+    check("guard: dt = 0.01 at 0$ is allowed", throws(0, 0.01, p, y0) ? 1 : 0, 0, 0, failures);                 // 0.01 * |0 - 0.006502| / 1e-4 = 0.5 : ALLOWED
+    check("guard: dt = 0.01 at -1$ is allowed", throws(-1.0 * p.beta, 0.01, p, y0) ? 1 : 0, 0, 0, failures);    // 0.01 * |-0 - 0.005602| / 1e-4 = 1.30 : ALLOWED
+
+    cout << "\n" << failures << " check(s) failed\n";
+    return failures == 0 ? 0 : 1;
 }
