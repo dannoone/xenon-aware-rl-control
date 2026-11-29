@@ -1,3 +1,17 @@
+/**
+ * @file test_solvers.cxx
+ * @author Daniel Noone
+ * 
+ * @brief This file thoroughly tests the function of the advance() method
+ * 
+ * @version 0.1
+ * 
+ * @date 2026-11-28
+ * 
+ * @copyright Copyright (c) 2026
+ * 
+ */
+
 #include <iostream>
 #include <cmath>
 #include "reactor.hxx"
