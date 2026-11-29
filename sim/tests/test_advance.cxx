@@ -36,7 +36,7 @@ int main () {
 
     check("12 h at zero reactivity: largest relative drift", drift, 0.0, 1e-9, failures);
 
-    // === 2. ADVANCE() = MANUAL LOOP: advance() w/ constant 0.1$ input for 2s = Euler loop w/ step scenario //
+    // === 2. ADVANCE() = MANUAL LOOP: advance() w/ constant 0.1$ input for 2s = Euler loop w/ step scenario === //
     Scenario sc = {0.1, 0.0, 2.0}; // rho_ext, time input, duration of sim
     State manual = y0;
     double t = 0.0;
@@ -53,4 +53,8 @@ int main () {
     }
 
     check("advance == manual Euler loop (largest difference)", diff, 0.0, 1e-12, failures);
+
+    // === 3. DIRECTION: more rho_ext ; more power, less rho_ext ; less power === //
+    check("rod +0.1$ raises power", advance(y0, 0.1 * p.beta, 60.0, 0.01, p)[n_idx] > 1.0 ? 1 : 0, 1, 0, failures);
+    check("rod -0.1$ lowers power", advance(y0, -0.1 * p.beta, 60.0, 0.01, p)[n_idx] < 1.0 ? 1 : 0, 1, 0, failures);
 }
