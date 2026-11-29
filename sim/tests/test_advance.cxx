@@ -35,4 +35,22 @@ int main () {
     }
 
     check("12 h at zero reactivity: largest relative drift", drift, 0.0, 1e-9, failures);
+
+    // === 2. ADVANCE() = MANUAL LOOP: advance() w/ constant 0.1$ input for 2s = Euler loop w/ step scenario //
+    Scenario sc = {0.1, 0.0, 2.0}; // rho_ext, time input, duration of sim
+    State manual = y0;
+    double t = 0.0;
+    for (int k = 0; k < 2000; k++) {
+        manual = euler_step(t, manual, 0.001, p, sc); // manual Euler steps
+        t+= 0.001;
+    }
+
+    State advance_state = advance(y0, 0.1 * p.beta, 2.0, 0.001, p); // steps with advance
+    
+    double diff = 0.0;
+    for (int i = 0; i < 11; i++) {
+        diff = max(diff, fabs(advance_state[i] - manual[i]));
+    }
+
+    check("advance == manual Euler loop (largest difference)", diff, 0.0, 1e-12, failures);
 }
