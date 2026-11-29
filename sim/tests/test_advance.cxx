@@ -66,6 +66,33 @@ int main () {
     check("guard: dt = 0.01 at 0$ is allowed", throws(0, 0.01, p, y0) ? 1 : 0, 0, 0, failures);                 // 0.01 * |0 - 0.006502| / 1e-4 = 0.5 : ALLOWED
     check("guard: dt = 0.01 at -1$ is allowed", throws(-1.0 * p.beta, 0.01, p, y0) ? 1 : 0, 0, 0, failures);    // 0.01 * |-0 - 0.005602| / 1e-4 = 1.30 : ALLOWED
 
+    // === 5. SHUTDOWN WINDOW (rod held at -1$) === //
+
+    // making sure all values stay finite until env would terminate
+    {
+        State z = y0; // starting at steady-state/equilibrium
+        double rho_rod = -1.0 * p.beta; // getting -1$ as absolute reactivity, not dollars
+        int k_hit = -1; // init to record step where n first goes below 0.05 (will be shutdown criterion for env)
+        bool all_finite = true; // will flip to false if/when any infinite/NaN exists
+
+        for (int k = 0; k < 720 && k_hit < 0; k++) {   // 720 60 s steps (12 hr episode) AND stop when hit n < 0.05
+            z = advance(z, rho_rod, 60.0, 0.01, p);    // one 60s rxr control interval
+            
+            for (size_t i = 0; i < z.size(); i++) {
+                if (!std::isfinite(z[i])) {
+                    all_finite = false;
+                }
+            }
+
+            if (z[n_idx] < 0.05) { // env would terminate here
+                k_hit = k;
+            }
+        }
+
+        check("shutdown: all states finite before n < 0.05", all_finite ? 1.0 : 0.0, 1.0, 0.5, failures);
+        check("shutdown: n reaches 0.05 within 12h", k_hit >= 0 ? 1.0 : 0.0, 1.0, 0.5, failures);
+    }
+
     cout << "\n" << failures << " check(s) failed\n";
     return failures == 0 ? 0 : 1;
 }
