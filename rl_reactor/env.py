@@ -24,3 +24,11 @@ def make_profile(seed):
         pieces.append(np.full(hold, level))
 
     return np.concatenate(pieces)[:length]
+
+# index pos for additonal observations
+OBS_N = 0           # relative pwr n
+OBS_TARGET = 11     # demand right now
+OBS_ERR = 12        # n - target
+OBS_INSERTION = 13  # rod insertion (0 = out, 1 = in)
+OBS_AHEAD = 14      # demand LOOKAHEAD_STEPS from now 
+OBS_DIM = 15        # 11 physics values + 4 additional
