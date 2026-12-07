@@ -32,3 +32,16 @@ OBS_ERR = 12        # n - target
 OBS_INSERTION = 13  # rod insertion (0 = out, 1 = in)
 OBS_AHEAD = 14      # demand LOOKAHEAD_STEPS from now 
 OBS_DIM = 15        # 11 physics values + 4 additional
+
+# ReactorEnv class
+class ReactorEnv(gym.Env):
+    def __init__(self):
+        super().__init__()
+        self.y0 = sim.steady_state()
+        self.action_space = spaces.Box(low = -1.0, high = 1.0, shape = (1,), dtype = np.float32)
+        self.observation_space = spaces.Box(low = -np.inf, high = np.inf, shape = (OBS_DIM,), dtype = np.float32)
+        self.state = self.y0.copy()
+        self.insertion = cfg.INSERTION_0
+        self.rho_rod = 0.0
+        self.k = 0
+        self.targets = make_profile(0)
