@@ -8,7 +8,7 @@ BETA = 0.006502
 # Time Constants
 CONTROL_DT = 60.0 # agent acts this once every CONTROL_DT seconds
 EPISODE_LENGTH_HOURS = 12 # how many hours to run
-EPISODE_STEPS = EPISODE_LENGTH_HOURS * CONTROL_DT # How many steps of CONTROL_DT needed to reach desired simulated episode length EPISODE_LENGTH_HOURS
+EPISODE_STEPS = int(EPISODE_LENGTH_HOURS * 3600 / CONTROL_DT) # How many steps of CONTROL_DT needed to reach desired simulated episode length EPISODE_LENGTH_HOURS
 DT_SIM = 0.005 # inner Euler step size, Euler onlu stable if dt_sim * decay_rate < 2
 
 # Rod/Actuator Constants
@@ -17,7 +17,7 @@ RHO_MIN = -2.5 * BETA # min reactivity with rods fully inserted is -2.5 * BETA: 
 ROD_WORTH = RHO_MAX - RHO_MIN # assuming linear worth, total swing of rod, 3$
 INSERTION_0 = RHO_MAX / ROD_WORTH # pos where rod reactivty is exactly 0, 0.5 / 3 = 0.1667. Every episode starts here, rxr starts at equil where nothing needs correcting
 RATE_LIMIT_DOLLARS = 0.1 # most rods can move per step in dollars
-INSERTION_RATE = 0.1 * BETA / ROD_WORTH # Same limit as RATE_LIMIT_DOLLARS as fraction of travel, 0.0333 per step, end to end takes 30 steps, 30 mins simulated time
+INSERTION_RATE = RATE_LIMIT_DOLLARS * BETA / ROD_WORTH # Same limit as RATE_LIMIT_DOLLARS as fraction of travel, 0.0333 per step, end to end takes 30 steps, 30 mins simulated time
 
 # Safety Limits
 N_SHUTDOWN = 0.05 # relative power below 5%, plant has left power operation (NUREG-1431)
@@ -36,6 +36,8 @@ TEMP_SCALE = 100.0 # temp are at a different scale, to keep normal scale temps f
 # Demand Profile Constants
 LEVEL_MIN = 0.5
 LEVEL_MAX = 1.0 # boundaries of generated demand profiles
+RAMP_MIN, RAMP_MAX = 30, 90
+HOLD_MIN, HOLD_MAX = 30, 120
 
 # SEEDS
 N_TRAIN_PROFILES = 10000
