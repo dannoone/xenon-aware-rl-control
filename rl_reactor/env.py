@@ -1,6 +1,11 @@
 import numpy as np
 from . import config as cfg # importing own config file for constants
 
+import gymnasium as gym
+from gymnasium import spaces
+from . import sim
+
+
 # function to generate a demand profile
 def make_profile(seed):
     length = cfg.EPISODE_STEPS + cfg.LOOKAHEAD_STEPS + 1 # getting length of profile, 720 real steps : 10 look ahead : 1 since env reads target after step counter inc 
