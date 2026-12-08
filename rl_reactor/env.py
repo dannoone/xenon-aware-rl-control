@@ -57,3 +57,18 @@ class ReactorEnv(gym.Env): # inherit from Gym bass class
         ahead = self.targets[min(self.k + cfg.LOOKAHEAD_STEPS, len(self.targets) - 1)] # 10 steps in future, with check to not read past end
         extras = [target, s[sim.N] - target, self.insertion, ahead] # list of the additional obs to rxr state vec
         return np.concatenate([scaled, extras]).astype(np.float32) # full list of all obs for controller 
+
+    # reset to start episode
+    def reset(self, seed = None, options = None):
+        super().reset(seed = seed)
+        if options is not None and "profile_seed" in options:
+            profile_seed = int(options["profile_seed"])
+        else:
+            profile_seed = int(self.np_random.integers(0, cfg.N_TRAIN_PROFILES))
+
+        self.targets = make_profile(profile_seed)
+        self.state = self.y0.copy()
+        self.insertion = cfg.INSERTION_0
+        self.rho_rod = cfg.RHO_MAX - self.insertion * cfg.ROD_WORTH
+        self.k = 0
+        return self._obs, {"profile_seed": profile_seed}
