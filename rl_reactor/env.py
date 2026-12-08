@@ -71,4 +71,53 @@ class ReactorEnv(gym.Env): # inherit from Gym bass class
         self.insertion = cfg.INSERTION_0
         self.rho_rod = cfg.RHO_MAX - self.insertion * cfg.ROD_WORTH
         self.k = 0
-        return self._obs, {"profile_seed": profile_seed}
+        return self._obs(), {"profile_seed": profile_seed}
+
+    # take one 60s control step
+    def step(self, action):
+        # action -> rod pos.
+        a = float(np.clip(np.asarray(action, dtype = np.float64).ravel()[0], -1.0, 1.0))
+        old_insertion = self.insertion
+        self.insertion = float(np.clip(old_insertion + a * cfg.INSERTION_RATE, 0.0, 1.0))
+        moved = self.insertion - old_insertion
+
+        # rod pos. -> rod reactivity
+        self.rho_rod = cfg.RHO_MAX - self.insertion * cfg.ROD_WORTH
+
+        # physics advanced for one control step
+        self.state = sim.advance(self.state, self.rho_rod, cfg.CONTROL_DT, cfg.DT_SIM)
+        self.k += 1
+
+        # check for safety viol
+        n = self.state[sim.N]
+        target = self.targets[self.k]
+        violation = None
+
+        if not np.all(np.isfinite(self.state)):
+            violation = "nan"
+        elif n < cfg.N_SHUTDOWN:
+            violation = "shutdown"
+        elif n > cfg.N_MAX:
+            violation = "overpower"
+
+
+        # reward and term
+        if violation is not None:
+            reward = -cfg.C_VIOLATION
+            terminated = True
+        else:
+            reward = cfg.ALIVE_BONUS - abs(n - target) - cfg.W_MOVE * abs(moved) / cfg.INSERTION_RATE
+            terminated = False
+
+        # time limit
+        truncated = (not terminated) and (self.k >= cfg.EPISODE_STEPS)
+
+        info = {
+            "n": float(n) if np.isfinite(n) else float("nan"),
+            "target": float(target),
+            "insertion": self.insertion,
+            "rho_dollars": self.rho_rod / cfg.BETA,
+            "violation": violation 
+        }
+
+        return self._obs(), float(reward), terminated, truncated, info
