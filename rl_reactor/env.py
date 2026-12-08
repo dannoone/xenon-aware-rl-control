@@ -34,14 +34,26 @@ OBS_AHEAD = 14      # demand LOOKAHEAD_STEPS from now
 OBS_DIM = 15        # 11 physics values + 4 additional
 
 # ReactorEnv class
-class ReactorEnv(gym.Env):
+class ReactorEnv(gym.Env): # inherit from Gym bass class
     def __init__(self):
         super().__init__()
-        self.y0 = sim.steady_state()
-        self.action_space = spaces.Box(low = -1.0, high = 1.0, shape = (1,), dtype = np.float32)
-        self.observation_space = spaces.Box(low = -np.inf, high = np.inf, shape = (OBS_DIM,), dtype = np.float32)
-        self.state = self.y0.copy()
+        self.y0 = sim.steady_state() # equilibrium state
+        self.action_space = spaces.Box(low = -1.0, high = 1.0, shape = (1,), dtype = np.float32) # value -1 to 1, fraction of max rod move, rod move per step
+        self.observation_space = spaces.Box(low = -np.inf, high = np.inf, shape = (OBS_DIM,), dtype = np.float32) # 15 unbounded numbers controller sees
+        self.state = self.y0.copy() # 
         self.insertion = cfg.INSERTION_0
         self.rho_rod = 0.0
         self.k = 0
         self.targets = make_profile(0)
+
+    # what agent sees
+    def _obs(self):
+        s = np.nan_to_num(self.state, nan=0.0, posinf=1e6, neginf=-1e6) # NaN/+-inf would corrupt NN weights, if physics produces any swap for finite values
+        # NaN or inf violation caught elsewhere
+        scaled = s.copy()
+        scaled[sim.TF] = (s[sim.TF] - self.y0[sim.TF]) / cfg.TEMP_SCALE # scaling fuel temp to match other vars
+        scaled[sim.TL] = (s[sim.TL] - self.y0[sim.TL]) / cfg.TEMP_SCALE # same for coolant outlet temp
+        target = self.targets[self.k] # demand now, using step counter k
+        ahead = self.targets[min(self.k + cfg.LOOKAHEAD_STEPS, len(self.targets) - 1)] # 10 steps in future, with check to not read past end
+        extras = [target, s[sim.N] - target, self.insertion, ahead] # list of the additional obs to rxr state vec
+        return np.concatenate([scaled, extras]).astype(np.float32) # full list of all obs for controller 
