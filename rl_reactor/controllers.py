@@ -10,3 +10,25 @@ class FixedRods:
 
     def act(self, obs):
         return np.array([0.0], dtype=np.float32)
+
+class PID:
+    def __init__(self, kp, ki, kd, alpha=0.0, i_limit=5.0):
+        self.kp, self.ki, self.kd = kp, ki, kd
+        self.alpha = alpha
+        self.i_limit = i_limit
+        self.reset()
+
+    def reset(self):
+        self.integral = 0.0 # running sum of errors
+        self.prev_err = None
+
+    def act(self, obs):
+        # will act per control step CONTROL_DT, not per second
+        ref = obs[OBS_TARGET] + self.alpha * (obs[OBS_AHEAD] - obs[OBS_TARGET])
+        err = float(obs[OBS_N] - ref)
+        self.integral = float(np.clip(self.integral + err, -self.i_limit, self.i_limit))
+        d_err = 0.0 if self.prev_err is None else err - self.prev_err
+        self.prev_err = error
+        u = self.kp * err + self.ki * self.integral + self.kd * d_err 
+        # P term (reponse propto error now) * I term (rumming some of errors) + D term (change in error since last step)
+        return np.array([np.clip(u, -1.0, 1.0)], dtype = np.float32) # result clipped to action range [-1,1]
