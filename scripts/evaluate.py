@@ -52,3 +52,21 @@ def summarize(rows):
         move = sum(f["move_sum"] for r in mine) / steps
         viol = sum(r["violation"] is not None for r in mine)
         print(f"{name:<12}{rmse:13.5f}{ret:13.2f}{move:11.4f}{viol:12d}")
+
+def main():
+    env = ReactorEnv()
+    rows = []
+    for name, ctrl in build_controllers(RUN_NAMES).items():
+        for seed in EVAL_SEEDS:
+            rows.append(dict(controller=name, profile_seed=seed, **run_episode(env, ctrl, seed)))
+        print("done", name)
+
+    OUT_DIR.mkdir(exist_ok=True)
+    with open(OUT_DIR / "eval_episodes.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+    summarize(rows)
+
+if __name__ == "__main__":
+    main()
