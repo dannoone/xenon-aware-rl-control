@@ -33,3 +33,19 @@ class PID:
         u = self.kp * err + self.ki * self.integral + self.kd * d_err 
         # P term (reponse propto error now) * I term (rumming some of errors) + D term (change in error since last step)
         return np.array([np.clip(u, -1.0, 1.0)], dtype = np.float32) # result clipped to action range [-1,1]
+
+class ModelController:
+    """Wraps trained SB3 model to have same reset/act setup as baselines"""
+    def __init__(self, path):
+        from stable_baselines3 import PPO, SAC # importing algs here
+        run_dir = Path(path).parent
+        algo_name = json.loads((run_dir / "settings.json").read_text())["algo"] # read alg from a run's settings.json, written by train.py
+        algo = SAC if algo_name == "sac" else PPO
+        self.model = algo.load(path)
+
+    def reset(self):
+        pass
+
+    def act(self, obs):
+        action, _ = self.model.predict(obs, deterministic=True) # no exploration at test time
+        return action
