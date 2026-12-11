@@ -24,11 +24,12 @@ class PID:
 
     def act(self, obs):
         # will act per control step CONTROL_DT, not per second
-        ref = obs[OBS_TARGET] + self.alpha * (obs[OBS_AHEAD] - obs[OBS_TARGET])
+        ref = obs[OBS_TARGET] + self.alpha * (obs[OBS_AHEAD] - obs[OBS_TARGET]) # blending current demand w/ 10 step preview
+        # evens out the prior disparities where only agents saw preview
         err = float(obs[OBS_N] - ref)
-        self.integral = float(np.clip(self.integral + err, -self.i_limit, self.i_limit))
+        self.integral = float(np.clip(self.integral + err, -self.i_limit, self.i_limit)) # clipping to prevent windup
         d_err = 0.0 if self.prev_err is None else err - self.prev_err
-        self.prev_err = error
+        self.prev_err = err
         u = self.kp * err + self.ki * self.integral + self.kd * d_err 
         # P term (reponse propto error now) * I term (rumming some of errors) + D term (change in error since last step)
         return np.array([np.clip(u, -1.0, 1.0)], dtype = np.float32) # result clipped to action range [-1,1]
