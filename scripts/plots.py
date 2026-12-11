@@ -50,7 +50,7 @@ def trace(env, ctrl, seed):
 
 def fig_trace(env, models, seed):
     """PPO on left, SAC on right ; same held out profile; PI drawn in both"""
-    pi = trace(env, PI(*PID_GAINS), seed)
+    pi = trace(env, PID(*PID_GAINS), seed)
     fig, ax = plt.subplots(3, 2, figsize=(13, 7.5), sharex=True, sharey="row", constrained_layout = True)
     for col, (algo, title, _) in enumerate(ALGOS):
         runs = [("PI", COLOR["PI"], "-", 3.0, pi)]
