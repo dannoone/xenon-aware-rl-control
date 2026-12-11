@@ -38,3 +38,23 @@ def score(cfg):
 
     return dict(kp=kp, ki=ki, kd=kd, alpha=alpha,
                 rmse = float(np.sqrt(np.nanmean(all_sq))), violations = violations)
+
+def main():
+    configs = list(itertools.product(KP, KI, KD, ALPHA))
+
+    print(f"{len(configs)} configs x {len(SEEDS)} seeds")
+    with Pool() as pool:
+        rows = pool.map(score, configs, chunksize=1)
+
+    with open("results/pid_tuning.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+
+    safe = sorted((r for r in rows if r["violations"] == 0), key=lambda r: r["rmse"])
+    print("top 10 (zero violations, lowest RMSE):")
+    for r in safe[:10]:
+        print(r)
+
+if __name__ == "__main__":
+    main()
