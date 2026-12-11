@@ -20,6 +20,8 @@ on load-following power profiles.
 ## Repository layout
 
 ```
+docs/ PARAMETERS.md, BACKGROUND.md - Just some background information behind the reactor model
+results/ tune_pid.csv - results of the PID grid search tuning
 rl_reactor/   config, simulator bridge, Gymnasium env, controllers, profile generator
 scripts/      build.sh, train.py, evaluate.py, plots.py, tune_pid.py, reproduce.sh
 sim/          C++ plant model
