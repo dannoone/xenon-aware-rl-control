@@ -3,6 +3,8 @@ from pathlib import Path
 import numpy as np
 from .env import OBS_N, OBS_TARGET, OBS_AHEAD
 
+# kp, ki, kd, alpha. Chosen by scripts/tune_pid.py on training seeds 0-29 (results/pid_tuning_30seeds.csv).
+# kd = 0 and alpha = 0 won, effectively a PI controller with no preview.
 PID_GAINS = (50, 8, 0.0, 0.0) # actually PI
 
 class FixedRods:
