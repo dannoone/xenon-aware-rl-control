@@ -8,7 +8,7 @@ from rl_reactor.env import ReactorEnv
 from rl_reactor.controllers import PID
 
 KP = [10, 20, 50, 100, 200]
-KI = [0, 2, 4, 8, 16]
+KI = [0, 2, 4, 8, 16, 32]
 KD = [0.0, 1.0, 5.0]
 ALPHA = [0.0, 0.5, 1.0]          # 0 = no preview, 1 = track the demand 10 steps ahead
 SEEDS = list(range(30))          # first 30 pf the training seeds

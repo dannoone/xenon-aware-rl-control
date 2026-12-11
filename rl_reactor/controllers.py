@@ -3,6 +3,8 @@ from pathlib import Path
 import numpy as np
 from .env import OBS_N, OBS_TARGET, OBS_AHEAD
 
+PID_GAINS = (50, 8, 0.0, 0.0) # actually PI
+
 class FixedRods:
     """Rods never moved, Power simply follows reactor's own feedback"""
     def reset(self):
@@ -11,7 +13,7 @@ class FixedRods:
     def act(self, obs):
         return np.array([0.0], dtype=np.float32)
 
-class PID:
+class PID: # essentially a PI controller bc kd tuned to 0.0
     def __init__(self, kp, ki, kd, alpha=0.0, i_limit=5.0):
         self.kp, self.ki, self.kd = kp, ki, kd
         self.alpha = alpha
