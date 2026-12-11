@@ -34,3 +34,9 @@ def run_episode(env, ctrl, profile_seed):
             return dict(ret = ret, sum_sq=sum_sq, steps=steps,
                         move_sum=move_sum, violation=info["violation"])
 
+
+def build_controllers(run_names):
+    ctrls = {"fixed": FixedRods(), "PI": PID(*PID_GAINS)}
+    for name in run_names:
+        ctrls[name] = ModelController(f"runs/{name}/model.zip")
+    return ctrls
