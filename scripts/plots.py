@@ -34,3 +34,16 @@ def fig_boxplot(df):
     summary = df.groupby("controller").rmse.describe()[["mean", "std", "50%", "max"]]
     print(summary.to_string(float_format=lambda x: f"{x:.5f}"))
     summary.to_csv(FIG_DIR / "rmse_summary.csv")
+
+def trace(env, ctrl, seed):
+    """One episode - power, demand, rod insertion at every step"""
+    obs, _ = env.reset(options={"profile_seed":seed})
+    ctrl.reset()
+    out = []
+
+    while True:
+        obs, r, term, trunc, info = env.step(ctrl.act(obs))
+        out.append((info["n"], info["target"], info["insertion"]))
+
+        if term or trunc:
+            return np.array(out).T
