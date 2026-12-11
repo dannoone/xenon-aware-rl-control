@@ -48,8 +48,8 @@ def summarize(rows):
         mine = [r for r in rows if r["controller"] == name]
         steps = sum(r["steps"] for r  in mine)
         rmse = np.sqrt(sum(r["sum_sq"] for r  in mine) / steps)
-        ret = np.mean(r["ret"] for r in mine)
-        move = sum(f["move_sum"] for r in mine) / steps
+        ret = np.mean([r["ret"] for r in mine])
+        move = sum(r["move_sum"] for r in mine) / steps
         viol = sum(r["violation"] is not None for r in mine)
         print(f"{name:<12}{rmse:13.5f}{ret:13.2f}{move:11.4f}{viol:12d}")
 
